@@ -50,9 +50,17 @@ fi
 if [[ -n $rfcomm ]]; then
     "$PHENOMENO_FILTER_PATH" "$file" > /dev/$rfcomm
 else
-    PYTHON=$(command -v python3)
+    # Some Python builds (e.g. pyenv/venv) have no Bluetooth socket support:
+    # connect() then fails with "bad family". Prefer the system interpreter.
+    PYTHON=""
+    for candidate in /usr/bin/python3 "$(command -v python3)"; do
+        if [[ -x $candidate ]] && "$candidate" -c 'import socket; socket.AF_BLUETOOTH' 2>/dev/null; then
+            PYTHON=$candidate
+            break
+        fi
+    done
     if [[ -z $PYTHON ]]; then
-        show_error "python3 not found"
+        show_error "No Python 3 with Bluetooth socket support found"
         exit 1
     fi
     err=$({ set -o pipefail; "$PHENOMENO_FILTER_PATH" "$file" | "$PYTHON" "$SCRIPT_DIR/rfcomm-send.py" "$DEVICE_ADDR" "$RFCOMM_CHANNEL"; } 2>&1 >/dev/null)
