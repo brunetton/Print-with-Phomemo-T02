@@ -38,6 +38,15 @@ zenity --notification --window-icon=info --text "Printing in progress ..."
 # Use the existing serial connection if there is one (blueman etc.),
 # otherwise connect directly through a RFCOMM socket (no root needed).
 rfcomm=$(rfcomm | awk '/ connected/ {gsub(":", "", $1); print $1; exit}')
+
+# blueman 2.4+ holds /dev/rfcommN open with O_EXCL: nobody else can write to it,
+# and the RFCOMM channel is busy too. Release it so we can connect ourselves.
+if [[ -n $rfcomm ]] && pgrep -f "blueman-rfcomm-watche[r] /dev/$rfcomm" >/dev/null; then
+    pkill -f "blueman-rfcomm-watche[r] /dev/$rfcomm"
+    sleep 1
+    rfcomm=""
+fi
+
 if [[ -n $rfcomm ]]; then
     "$PHENOMENO_FILTER_PATH" "$file" > /dev/$rfcomm
 else
