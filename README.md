@@ -21,7 +21,7 @@ For [some reason](https://github.com/vivier/phomemo-tools/issues/30) I'm unable 
 ### Connect to printer (Bluetooth)
 
 - switch printer on
-- connect printer via *serial com* other bluetooth
+- **pair** the printer (it does not need to be connected)
   - you can use [*blueman-manager*](https://github.com/blueman-project/blueman) to easilly to this with a GUI:
 
     ![](screenshots/bt.webp)
@@ -29,6 +29,21 @@ For [some reason](https://github.com/vivier/phomemo-tools/issues/30) I'm unable 
     Do **not** use *connect* but **pair**
 
     ![](screenshots/bt2.webp)
+
+  - or from `bluetoothctl` (interactive, an agent is needed to bond):
+
+    ```bash
+    bluetoothctl
+    > agent KeyboardOnly
+    > default-agent
+    > pair BB:91:62:03:33:A9
+    ```
+
+The script connects to the printer by itself through a RFCOMM socket (no root,
+no `rfcomm bind` needed). If a serial connection is already open (e.g. blueman
+*Serial Port*), the script uses it instead.
+
+If the printer is not paired the script shows an error asking to pair it first.
 
 ### From command line
 
